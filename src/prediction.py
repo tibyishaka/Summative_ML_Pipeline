@@ -8,8 +8,10 @@ import numpy as np
 from src.model import load_label_encoder, load_model
 from src.preprocessing import (
     CLASS_NAMES,
+    SAMPLE_RATE,
     extract_features_from_bytes,
     extract_features_from_file,
+    extract_mfcc,
 )
 
 DEFAULT_MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "urban_sound_cnn.h5"
@@ -30,6 +32,7 @@ class SoundClassifier:
         self.class_names = (
             load_label_encoder(self.encoder_path) if self.encoder_path.exists() else CLASS_NAMES
         )
+        self._warm_up()
 
     def reload(self) -> None:
         """Re-read the model + label encoder from disk (called after a retrain)."""
@@ -37,6 +40,23 @@ class SoundClassifier:
         self.class_names = (
             load_label_encoder(self.encoder_path) if self.encoder_path.exists() else CLASS_NAMES
         )
+        self._warm_up()
+
+    def _warm_up(self) -> None:
+        """Run one dummy request through the full pipeline (MFCC extraction +
+        model inference) so first-call costs happen at load time, not on a
+        live request.
+
+        Two separate things get JIT-compiled/traced on their first real call:
+        librosa's MFCC extraction (backed by numba, which compiles on first
+        use) and Keras's prediction graph. On CPU-constrained hosts (e.g. a
+        free-tier cloud instance) either of those first-call costs alone can
+        be large enough to blow a request timeout or memory budget if it
+        happens mid-request instead of during startup.
+        """
+        dummy_audio = np.zeros(SAMPLE_RATE * 4, dtype=np.float32)
+        mfcc = extract_mfcc(dummy_audio, SAMPLE_RATE)
+        self._predict_from_features(mfcc)
 
     def _predict_from_features(self, mfcc: np.ndarray) -> dict:
         batch = mfcc[np.newaxis, ..., np.newaxis]

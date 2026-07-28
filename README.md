@@ -8,8 +8,8 @@ TODO: YouTube link
 
 ## Live URLs
 
-- API: TODO (Render)
-- UI: TODO (Render)
+- API: [urban-sound-api-qad7.onrender.com](https://urban-sound-api-qad7.onrender.com) ([interactive docs](https://urban-sound-api-qad7.onrender.com/docs))
+- UI: [urban-sound-ui.onrender.com](https://urban-sound-ui.onrender.com)
 
 ## Project Description
 

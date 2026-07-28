@@ -17,8 +17,8 @@ services:
     dockerContext: .
     plan: free
     envVars:
-      # Render assigns the API's public URL only after its first deploy.
-      # Set this manually in the Render dashboard (ui service > Environment)
-      # to the deployed API's URL, e.g. https://urban-sound-api.onrender.com
+      # If you fork/redeploy this under a new service name, Render assigns a
+      # new URL only after the API's first deploy — update this to match
+      # (dashboard > urban-sound-ui > Environment) and redeploy the UI.
       - key: API_URL
-        value: "https://urban-sound-api.onrender.com"
+        value: "https://urban-sound-api-qad7.onrender.com"
