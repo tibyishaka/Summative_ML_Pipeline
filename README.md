@@ -4,7 +4,7 @@ An end-to-end machine learning pipeline that classifies short urban audio clips 
 
 ## Video Demo
 
-TODO: YouTube link
+[Youtube Link](https://youtu.be/pEOoi4IHVeM)
 
 ## Live URLs
 
