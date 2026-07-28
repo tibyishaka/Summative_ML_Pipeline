@@ -1,0 +1,30 @@
+# Core ML
+tensorflow>=2.18
+scikit-learn>=1.5
+numpy>=1.26
+pandas>=2.2
+librosa>=0.10
+soundfile>=0.12
+
+# Notebook / plotting (lightweight kernel + executor, no JupyterLab web UI:
+# its labextension static assets hit Windows MAX_PATH without long-path support)
+ipykernel>=6.29
+nbformat>=5.10
+nbconvert>=7.16
+matplotlib>=3.9
+seaborn>=0.13
+
+# API
+fastapi>=0.115
+uvicorn[standard]>=0.32
+python-multipart>=0.0.12
+
+# UI
+streamlit>=1.39
+requests>=2.32
+
+# Data acquisition
+kaggle>=1.6
+
+# Load testing
+locust>=2.32
