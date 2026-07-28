@@ -6,8 +6,8 @@ goes through exactly the same transform as the training data.
 """
 from __future__ import annotations
 
-import io
 import os
+import tempfile
 from pathlib import Path
 
 import librosa
@@ -17,6 +17,7 @@ import pandas as pd
 SAMPLE_RATE = 22050
 N_MFCC = 40
 MAX_PAD_LEN = 174  # ~4s of audio at the default hop_length=512, sr=22050
+SUPPORTED_AUDIO_EXTENSIONS = (".wav", ".mp3")
 
 # UrbanSound8K classID -> class name, fixed by the dataset's own metadata.
 CLASS_NAMES = [
@@ -68,10 +69,21 @@ def extract_features_from_file(file_path: str | Path) -> np.ndarray:
     return extract_mfcc(audio, sr)
 
 
-def extract_features_from_bytes(file_bytes: bytes) -> np.ndarray:
-    """Load a wav file from an in-memory buffer (e.g. an API upload) and extract MFCCs."""
-    audio, sr = librosa.load(io.BytesIO(file_bytes), sr=None, mono=True)
-    return extract_mfcc(audio, sr)
+def extract_features_from_bytes(file_bytes: bytes, suffix: str = ".wav") -> np.ndarray:
+    """Load an audio file (.wav or .mp3) from an in-memory buffer (e.g. an API
+    upload) and extract MFCCs.
+
+    Written to a temp file first rather than read straight from memory: wav
+    decodes fine from an in-memory buffer, but librosa's mp3 path shells out
+    to ffmpeg, which needs a real filesystem path.
+    """
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
+        tmp.write(file_bytes)
+        tmp_path = tmp.name
+    try:
+        return extract_features_from_file(tmp_path)
+    finally:
+        os.unlink(tmp_path)
 
 
 def get_audio_duration(file_path: str | Path) -> float:
@@ -132,7 +144,10 @@ def build_dataset_from_directory(class_dir_root: str | Path) -> tuple[np.ndarray
         class_dir = class_dir_root / class_name
         if not class_dir.exists():
             continue
-        for file_path in class_dir.glob("*.wav"):
+        audio_files = [
+            f for ext in SUPPORTED_AUDIO_EXTENSIONS for f in class_dir.glob(f"*{ext}")
+        ]
+        for file_path in audio_files:
             try:
                 mfcc = extract_features_from_file(file_path)
             except Exception:

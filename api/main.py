@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT_DIR))
 from src import model as model_lib  # noqa: E402
 from src.preprocessing import (  # noqa: E402
     CLASS_NAMES,
+    SUPPORTED_AUDIO_EXTENSIONS,
     build_dataset,
     build_dataset_from_directory,
     load_metadata,
@@ -98,11 +99,12 @@ def model_info():
 async def predict(file: UploadFile = File(...)):
     if classifier is None:
         raise HTTPException(503, "Model not loaded yet")
-    if not file.filename.lower().endswith(".wav"):
-        raise HTTPException(400, "Only .wav files are supported")
+    suffix = Path(file.filename).suffix.lower()
+    if suffix not in SUPPORTED_AUDIO_EXTENSIONS:
+        raise HTTPException(400, f"Only {', '.join(SUPPORTED_AUDIO_EXTENSIONS)} files are supported")
     file_bytes = await file.read()
     try:
-        result = classifier.predict_bytes(file_bytes)
+        result = classifier.predict_bytes(file_bytes, suffix=suffix)
     except Exception as exc:
         raise HTTPException(400, f"Could not process audio: {exc}")
     return result
@@ -118,7 +120,7 @@ async def upload_data(class_name: str, files: list[UploadFile] = File(...)):
 
     saved = []
     for f in files:
-        if not f.filename.lower().endswith(".wav"):
+        if Path(f.filename).suffix.lower() not in SUPPORTED_AUDIO_EXTENSIONS:
             continue
         dest = target_dir / f"{uuid.uuid4().hex}_{f.filename}"
         dest.write_bytes(await f.read())

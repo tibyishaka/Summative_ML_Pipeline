@@ -72,6 +72,6 @@ class SoundClassifier:
         mfcc = extract_features_from_file(file_path)
         return self._predict_from_features(mfcc)
 
-    def predict_bytes(self, file_bytes: bytes) -> dict:
-        mfcc = extract_features_from_bytes(file_bytes)
+    def predict_bytes(self, file_bytes: bytes, suffix: str = ".wav") -> dict:
+        mfcc = extract_features_from_bytes(file_bytes, suffix=suffix)
         return self._predict_from_features(mfcc)

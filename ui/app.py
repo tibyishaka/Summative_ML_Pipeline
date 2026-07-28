@@ -27,16 +27,20 @@ def api_post(path: str, **kwargs):
     return requests.post(f"{API_URL}{path}", timeout=120, **kwargs)
 
 
+def _mime_for(filename: str) -> str:
+    return "audio/mpeg" if filename.lower().endswith(".mp3") else "audio/wav"
+
+
 if page == "Predict":
     st.title("Predict a Sound")
-    st.write("Upload a single `.wav` clip and the model will classify it into one of 10 urban sound categories.")
-    uploaded = st.file_uploader("Choose a .wav file", type=["wav"])
+    st.write("Upload a single `.wav` or `.mp3` clip and the model will classify it into one of 10 urban sound categories.")
+    uploaded = st.file_uploader("Choose a .wav or .mp3 file", type=["wav", "mp3"])
     if uploaded is not None:
         st.audio(uploaded)
         if st.button("Classify"):
             with st.spinner("Running prediction..."):
                 try:
-                    resp = api_post("/predict", files={"file": (uploaded.name, uploaded.getvalue(), "audio/wav")})
+                    resp = api_post("/predict", files={"file": (uploaded.name, uploaded.getvalue(), _mime_for(uploaded.name))})
                     resp.raise_for_status()
                     result = resp.json()
                     st.success(f"Predicted class: **{result['predicted_class']}** ({result['confidence']:.1%} confidence)")
@@ -89,10 +93,10 @@ elif page == "Upload & Retrain":
 
     st.subheader("Bulk upload")
     class_name = st.selectbox("Class label for these files", CLASS_NAMES)
-    bulk_files = st.file_uploader("Choose multiple .wav files", type=["wav"], accept_multiple_files=True)
+    bulk_files = st.file_uploader("Choose multiple .wav or .mp3 files", type=["wav", "mp3"], accept_multiple_files=True)
     if bulk_files and st.button("Upload"):
         with st.spinner(f"Uploading {len(bulk_files)} files..."):
-            files_payload = [("files", (f.name, f.getvalue(), "audio/wav")) for f in bulk_files]
+            files_payload = [("files", (f.name, f.getvalue(), _mime_for(f.name))) for f in bulk_files]
             resp = api_post(f"/upload-data?class_name={class_name}", files=files_payload)
             if resp.ok:
                 data = resp.json()
