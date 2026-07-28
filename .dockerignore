@@ -1,0 +1,16 @@
+.git/
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+locust_results/
+kaggle.json
+.env
+
+# Raw audio (~5.6GB) is never needed inside a container image; only the
+# small metadata CSV is (api/main.py's /viz-data endpoint).
+data/raw/*
+!data/raw/UrbanSound8K.csv
+data/uploads/
+data/**/*.npy
+data/**/*.npz

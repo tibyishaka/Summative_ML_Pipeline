@@ -10,7 +10,7 @@ env/
 .ipynb_checkpoints/
 
 # Data (raw audio is too large / not ours to redistribute)
-data/raw/
+data/raw/*
 data/uploads/
 data/train/*.wav
 data/test/*.wav
@@ -18,6 +18,9 @@ data/**/*.npy
 data/**/*.npz
 !data/train/sample/**
 !data/test/sample/**
+# ...but the metadata CSV is tiny (~500KB) and the API's /viz-data endpoint
+# needs it, so keep it out of the blanket data/raw/ exclusion above.
+!data/raw/UrbanSound8K.csv
 
 # Model artifacts that are regenerated, not the shipped one
 *.h5.bak

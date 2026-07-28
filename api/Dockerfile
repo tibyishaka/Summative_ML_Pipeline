@@ -16,6 +16,7 @@ RUN pip install --no-cache-dir \
 COPY src/ ./src/
 COPY api/ ./api/
 COPY models/ ./models/
+COPY data/raw/UrbanSound8K.csv ./data/raw/UrbanSound8K.csv
 
 ENV PYTHONUNBUFFERED=1
 EXPOSE 8000
