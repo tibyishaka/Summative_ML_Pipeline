@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: urban-sound-api
+    env: docker
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+
+  - type: web
+    name: urban-sound-ui
+    env: docker
+    dockerfilePath: ./ui/Dockerfile
+    dockerContext: .
+    plan: free
+    envVars:
+      # Render assigns the API's public URL only after its first deploy.
+      # Set this manually in the Render dashboard (ui service > Environment)
+      # to the deployed API's URL, e.g. https://urban-sound-api.onrender.com
+      - key: API_URL
+        value: "https://urban-sound-api.onrender.com"
